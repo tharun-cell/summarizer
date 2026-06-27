@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Summarizer</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 650px; margin: 40px auto; background:#f5f6fa; padding:20px;}
+  h1 { text-align:center; color:#2d3436;}
+  .box { background:white; padding:20px; border-radius:10px; margin-bottom:20px; box-shadow:0 2px 6px rgba(0,0,0,0.1);}
+  input[type=file] { width:100%; padding:8px; margin:8px 0;}
+  button { background:#0984e3; color:white; border:none; padding:10px 16px; border-radius:6px; cursor:pointer;}
+  button:hover { background:#74b9ff;}
+  #result { white-space: pre-wrap; background:#dfe6e9; padding:15px; border-radius:8px; margin-top:10px; min-height:40px;}
+  .loading { color:#0984e3; font-weight:bold;}
+</style>
+</head>
+<body>
+
+<h1>📝 AI Text & PDF Summarizer</h1>
+
+<div class="box">
+  <h3>Upload TXT file</h3>
+  <input type="file" id="txtFile" accept=".txt">
+  <button onclick="uploadFile('txt')">Summarize TXT</button>
+</div>
+
+<div class="box">
+  <h3>Upload PDF file</h3>
+  <input type="file" id="pdfFile" accept=".pdf">
+  <button onclick="uploadFile('pdf')">Summarize PDF</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+const BASE_URL = "http://127.0.0.1:5000";
+
+async function uploadFile(type) {
+  const fileInput = document.getElementById(type === 'txt' ? 'txtFile' : 'pdfFile');
+  if (!fileInput.files.length) { alert("Choose a file first"); return; }
+
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+
+  document.getElementById("result").innerHTML = "<span class='loading'>Summarizing... please wait</span>";
+
+  try {
+    const endpoint = type === 'txt' ? 'text' : 'pdf';
+    const res = await fetch(`${BASE_URL}/summarize/${endpoint}`, {
+      method: "POST",
+      body: formData
+    });
+    const data = await res.json();
+    document.getElementById("result").innerText = data.summary || data.error || "Something went wrong.";
+  } catch (err) {
+    document.getElementById("result").innerText = "Error: " + err;
+  }
+}
+</script>
+
+</body>
+</html>
